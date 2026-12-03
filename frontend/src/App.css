@@ -748,18 +748,26 @@ td {
   overflow-x: auto;
 }
 
+
 .history-table {
   width: 100%;
-  min-width: 1080px;
+  min-width: 850px;
+  table-layout: auto;
 }
 
 .history-table th,
 .history-table td {
-  padding: 16px 18px;
+  padding: 13px 12px;
   vertical-align: middle;
 }
 
 .history-table td {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.history-table th:last-child,
+.history-table td:last-child {
   white-space: nowrap;
 }
 
