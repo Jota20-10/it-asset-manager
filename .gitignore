@@ -1,0 +1,33 @@
+
+# Dependencias
+node_modules/
+**/node_modules/
+
+# Variables de entorno
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Permitir archivos de ejemplo
+!.env.example
+!**/.env.example
+
+# Compilaciones
+dist/
+**/dist/
+
+# Logs
+*.log
+
+# Archivos locales
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Copias de seguridad
+*.backup.js
+*.bak
+*.tmp
+
