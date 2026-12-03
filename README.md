@@ -121,10 +121,37 @@ Functional local full-stack application.
 The source code is available on GitHub. Public deployment
 and hosted PostgreSQL configuration are not yet implemented.
 
+## Application Screenshots
+
+### Dashboard and IT Inventory
+
+View inventory statistics, asset statuses,
+search filters, and equipment management.
+
+![IT Asset Manager Dashboard](docs/screenshots/dashboard.png)
+
+### Equipment Assignments
+
+Assign available IT assets to employees
+and manage equipment returns.
+
+![Equipment Assignments](docs/screenshots/assignments.png)
+
+### Assignment History
+
+Track equipment assignments, return dates,
+and historical records.
+
+
+![Assignment History](docs/screenshots/history.png)
+
+
 ## Author
 
 Jeybing Lewis Manzanares
 
 GitHub: https://github.com/Jota20-10
 ```
+
+
 
