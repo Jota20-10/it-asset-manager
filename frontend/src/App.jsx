@@ -71,16 +71,26 @@ function App() {
   }
 
   // Abrir el formulario para editar un equipo
-  function openEditForm(asset) {
-    setEditingId(asset.id);
-    setForm({
-      name: asset.name,
-      type: asset.type,
-      status: asset.status
-    });
-    setFormError("");
-    setShowForm(true);
-  }
+
+function openEditForm(asset) {
+  setEditingId(asset.id);
+
+  const editableStatus =
+    asset.status === "Disponible" ||
+    asset.status === "Mantenimiento"
+      ? asset.status
+      : "Disponible";
+
+  setForm({
+    name: asset.name,
+    type: asset.type,
+    status: editableStatus
+  });
+
+  setFormError("");
+  setShowForm(true);
+}
+
 
   function closeForm() {
     setShowForm(false);
