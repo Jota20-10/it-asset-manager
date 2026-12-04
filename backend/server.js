@@ -7,6 +7,29 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
+
+/* =====================================
+   MODO DEMOSTRACIÓN - SOLO LECTURA
+   ===================================== */
+
+const DEMO_MODE = process.env.DEMO_MODE === "true";
+
+app.use("/api", (req, res, next) => {
+    const readOnlyMethod =
+        req.method === "GET" ||
+        req.method === "HEAD" ||
+        req.method === "OPTIONS";
+
+    if (DEMO_MODE && !readOnlyMethod) {
+        return res.status(403).json({
+            error: "Modo demostración: los cambios están deshabilitados."
+        });
+    }
+
+    next();
+});
+
+
 // Estados que pueden establecerse directamente desde el inventario.
 // "Asignado" se gestiona mediante el módulo de asignaciones.
 // "Retirado" se gestiona mediante la ruta de retiro.
