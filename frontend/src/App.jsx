@@ -5,6 +5,9 @@ import Assignments from "./Assignments";
 import AssignmentHistory from "./AssignmentHistory";
 
 
+const IS_DEMO =
+  import.meta.env.VITE_DEMO_MODE === "true";
+
 
 const initialForm = {
   name: "",
@@ -72,24 +75,24 @@ function App() {
 
   // Abrir el formulario para editar un equipo
 
-function openEditForm(asset) {
-  setEditingId(asset.id);
+  function openEditForm(asset) {
+    setEditingId(asset.id);
 
-  const editableStatus =
-    asset.status === "Disponible" ||
-    asset.status === "Mantenimiento"
-      ? asset.status
-      : "Disponible";
+    const editableStatus =
+      asset.status === "Disponible" ||
+        asset.status === "Mantenimiento"
+        ? asset.status
+        : "Disponible";
 
-  setForm({
-    name: asset.name,
-    type: asset.type,
-    status: editableStatus
-  });
+    setForm({
+      name: asset.name,
+      type: asset.type,
+      status: editableStatus
+    });
 
-  setFormError("");
-  setShowForm(true);
-}
+    setFormError("");
+    setShowForm(true);
+  }
 
 
   function closeForm() {
@@ -285,7 +288,7 @@ function openEditForm(asset) {
         </div>
 
         <span className="topbar-label">
-          Panel de administración
+          {IS_DEMO ? "Modo demostración" : "Panel de administración"}
         </span>
       </header>
 
@@ -333,15 +336,17 @@ function openEditForm(asset) {
                 {loading ? "Cargando..." : "Actualizar"}
               </button>
 
-              <button
-                className="primary-button"
-                onClick={
-                  showForm ? closeForm : openCreateForm
-                }
-                disabled={saving}
-              >
-                {showForm ? "Cancelar" : "+ Nuevo equipo"}
-              </button>
+
+              {!IS_DEMO && (
+                <button
+                  className="primary-button"
+                  onClick={showForm ? closeForm : openCreateForm}
+                  disabled={saving}
+                >
+                  {showForm ? "Cancelar" : "+ Nuevo equipo"}
+                </button>
+              )}
+
             </div>
           </div>
 
@@ -505,10 +510,14 @@ function openEditForm(asset) {
                       <td>
 
                         <div className="row-actions">
-                          {asset.status === "Retirado" ? (
+
+                          {IS_DEMO || asset.status === "Retirado" ? (
+
+
                             <span className="retired-label">
-                              Equipo retirado
+                              {IS_DEMO ? "Solo lectura" : "Equipo retirado"}
                             </span>
+
                           ) : (
                             <>
                               <button

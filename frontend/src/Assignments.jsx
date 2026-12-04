@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from "react";
 
+const IS_DEMO = import.meta.env.VITE_DEMO_MODE === "true";
+
 function Assignments({ onInventoryChange }) {
     const [employees, setEmployees] = useState([]);
     const [assets, setAssets] = useState([]);
@@ -16,7 +18,6 @@ function Assignments({ onInventoryChange }) {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
-
     useEffect(() => {
         if (!message) return;
 
@@ -27,7 +28,7 @@ function Assignments({ onInventoryChange }) {
         return () => clearTimeout(timer);
     }, [message]);
 
-
+    // Consultar empleados, equipos y asignaciones
     async function loadData() {
         try {
             setLoading(true);
@@ -69,8 +70,11 @@ function Assignments({ onInventoryChange }) {
         (asset) => asset.status === "Disponible"
     );
 
+    // Registrar una nueva asignación
     async function handleAssign(event) {
         event.preventDefault();
+
+        if (IS_DEMO) return;
 
         if (!assetId || !employeeId) {
             setError("Selecciona un equipo y un empleado.");
@@ -106,7 +110,7 @@ function Assignments({ onInventoryChange }) {
             setMessage("Equipo asignado correctamente.");
 
             await loadData();
-            await onInventoryChange();
+            await onInventoryChange?.();
 
         } catch (err) {
             console.error(err);
@@ -116,7 +120,10 @@ function Assignments({ onInventoryChange }) {
         }
     }
 
+    // Registrar la devolución de un equipo
     async function handleReturn(assignment) {
+        if (IS_DEMO) return;
+
         const confirmed = window.confirm(
             `¿Registrar la devolución de ${assignment.equipment}?`
         );
@@ -144,7 +151,7 @@ function Assignments({ onInventoryChange }) {
             setMessage("Devolución registrada correctamente.");
 
             await loadData();
-            await onInventoryChange();
+            await onInventoryChange?.();
 
         } catch (err) {
             console.error(err);
@@ -158,6 +165,7 @@ function Assignments({ onInventoryChange }) {
 
     return (
         <section className="assignments-card">
+
             <div className="assignments-header">
                 <div>
                     <h3>Gestión de asignaciones</h3>
@@ -176,69 +184,115 @@ function Assignments({ onInventoryChange }) {
                 </button>
             </div>
 
-            <form className="assignment-form" onSubmit={handleAssign}>
-                <h4>Nueva asignación</h4>
-
-                <div className="assignment-fields">
-                    <div className="form-field">
-                        <label htmlFor="assignment-asset">
-                            Equipo disponible
-                        </label>
-
-                        <select
-                            id="assignment-asset"
-                            value={assetId}
-                            onChange={(event) => setAssetId(event.target.value)}
-                            required
-                            disabled={loading || busy}
-                        >
-                            <option value="">Seleccionar equipo</option>
-
-                            {availableAssets.map((asset) => (
-                                <option key={asset.id} value={asset.id}>
-                                    #{asset.id} - {asset.name}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className="form-field">
-                        <label htmlFor="assignment-employee">
-                            Empleado
-                        </label>
-
-                        <select
-                            id="assignment-employee"
-                            value={employeeId}
-                            onChange={(event) => setEmployeeId(event.target.value)}
-                            required
-                            disabled={loading || busy}
-                        >
-                            <option value="">Seleccionar empleado</option>
-
-                            {employees.map((employee) => (
-                                <option key={employee.id} value={employee.id}>
-                                    {employee.full_name} - {employee.department}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-
-                <button
-                    className="primary-button"
-                    type="submit"
-                    disabled={loading || busy || availableAssets.length === 0}
+            {/* Aviso exclusivo del modo demostración */}
+            {IS_DEMO && (
+                <div
+                    className="assignment-hint"
+                    style={{
+                        margin: "0 25px 25px",
+                        padding: "16px",
+                        background: "#101a2e",
+                        border: "1px solid #334155",
+                        borderRadius: "9px"
+                    }}
                 >
-                    {saving ? "Asignando..." : "Asignar equipo"}
-                </button>
-
-                {!loading && availableAssets.length === 0 && (
-                    <p className="assignment-hint">
-                        No hay equipos disponibles para asignar.
+                    <strong>Modo demostración: solo lectura.</strong>
+                    <p style={{ margin: "8px 0 0" }}>
+                        Puedes consultar las asignaciones y el historial.
+                        La entrega y devolución de equipos están
+                        deshabilitadas en esta versión pública.
                     </p>
-                )}
-            </form>
+                </div>
+            )}
+
+            {/* Formulario disponible solo en modo local */}
+            {!IS_DEMO && (
+                <form
+                    className="assignment-form"
+                    onSubmit={handleAssign}
+                >
+                    <h4>Nueva asignación</h4>
+
+                    <div className="assignment-fields">
+                        <div className="form-field">
+                            <label htmlFor="assignment-asset">
+                                Equipo disponible
+                            </label>
+
+                            <select
+                                id="assignment-asset"
+                                value={assetId}
+                                onChange={(event) =>
+                                    setAssetId(event.target.value)
+                                }
+                                required
+                                disabled={loading || busy}
+                            >
+                                <option value="">
+                                    Seleccionar equipo
+                                </option>
+
+                                {availableAssets.map((asset) => (
+                                    <option
+                                        key={asset.id}
+                                        value={asset.id}
+                                    >
+                                        #{asset.id} - {asset.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div className="form-field">
+                            <label htmlFor="assignment-employee">
+                                Empleado
+                            </label>
+
+                            <select
+                                id="assignment-employee"
+                                value={employeeId}
+                                onChange={(event) =>
+                                    setEmployeeId(event.target.value)
+                                }
+                                required
+                                disabled={loading || busy}
+                            >
+                                <option value="">
+                                    Seleccionar empleado
+                                </option>
+
+                                {employees.map((employee) => (
+                                    <option
+                                        key={employee.id}
+                                        value={employee.id}
+                                    >
+                                        {employee.full_name} -{" "}
+                                        {employee.department}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                    </div>
+
+                    <button
+                        className="primary-button"
+                        type="submit"
+                        disabled={
+                            loading ||
+                            busy ||
+                            availableAssets.length === 0
+                        }
+                    >
+                        {saving ? "Asignando..." : "Asignar equipo"}
+                    </button>
+
+                    {!loading && availableAssets.length === 0 && (
+                        <p className="assignment-hint">
+                            No hay equipos disponibles para asignar.
+                        </p>
+                    )}
+                </form>
+            )}
 
             {error && (
                 <p className="assignment-error" role="alert">
@@ -252,6 +306,7 @@ function Assignments({ onInventoryChange }) {
                 </p>
             )}
 
+            {/* Lista de asignaciones: visible en ambos modos */}
             <div className="assignments-list">
                 <h4>Asignaciones activas</h4>
 
@@ -271,7 +326,10 @@ function Assignments({ onInventoryChange }) {
                                     <th>Equipo</th>
                                     <th>Empleado</th>
                                     <th>Departamento</th>
-                                    <th>Acción</th>
+
+                                    {!IS_DEMO && (
+                                        <th>Acción</th>
+                                    )}
                                 </tr>
                             </thead>
 
@@ -281,18 +339,24 @@ function Assignments({ onInventoryChange }) {
                                         <td>{assignment.equipment}</td>
                                         <td>{assignment.employee}</td>
                                         <td>{assignment.department}</td>
-                                        <td>
-                                            <button
-                                                className="return-button"
-                                                type="button"
-                                                onClick={() => handleReturn(assignment)}
-                                                disabled={loading || busy}
-                                            >
-                                                {returningId === assignment.assignment_id
-                                                    ? "Devolviendo..."
-                                                    : "Registrar devolución"}
-                                            </button>
-                                        </td>
+
+                                        {!IS_DEMO && (
+                                            <td>
+                                                <button
+                                                    className="return-button"
+                                                    type="button"
+                                                    onClick={() =>
+                                                        handleReturn(assignment)
+                                                    }
+                                                    disabled={loading || busy}
+                                                >
+                                                    {returningId ===
+                                                    assignment.assignment_id
+                                                        ? "Devolviendo..."
+                                                        : "Registrar devolución"}
+                                                </button>
+                                            </td>
+                                        )}
                                     </tr>
                                 ))}
                             </tbody>
